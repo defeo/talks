@@ -1,0 +1,850 @@
+\documentclass[aspectratio=169]{beamer}
+
+%\includeonlyframes{current}
+
+\usepackage[utf8]{inputenc}
+\usepackage[american]{babel}
+\usepackage{amsmath,amsthm}
+\usepackage{unicode}
+\usepackage{booktabs}
+\usepackage{ifthen}
+\usepackage{tikz}
+\usetikzlibrary{calc,arrows,arrows.meta,intersections,positioning,decorations.pathmorphing}
+\usepackage{ulem}
+
+\mode<presentation>{%
+  \usetheme{ibm}
+}
+
+\newcommand{\Z}{ℤ}
+\newcommand{\F}{\mathbb{F}}
+\renewcommand{\a}{\mathfrak{a}}
+\renewcommand{\b}{\mathfrak{b}}
+\newcommand{\g}{\mathfrak{g}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\fp}{\mathrm{fp}}
+\DeclareMathOperator{\rank}{rank}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\SL}{\operatorname{SL}}
+\renewcommand{\O}{\mathcal{O}}
+
+\title{Isogeny based cryptography}
+\subtitle{20 years living on the edge (of number theory)}
+\author{Luca De Feo}
+\date{Decemeber 14, 2026, Copenhagen University}
+\institute{IBM Research Zürich}
+
+\begin{document}
+
+\frame[plain]{\titlepage}
+
+%%
+
+\begin{frame}{DoomsdAI Timeline}
+  \begin{description}
+  \item[July 20] counterexample to the Jacobian conjecture
+  \item[July 29] \textbf{Claude ``breaks'' HAWK}
+  \item[September 8] Navier-Stokes controversy
+  \item[October 6] first OpenAI Math dump
+  \item[October 26] \textbf{Exponential Time Hypothesis disproved}
+  \item[November 20] Riemann Hypothesis
+  \item[November 25] ``HOLY SHIT HOLY SHIT HOLY SHIT HOLY
+    SHIT''\footnote{\href{https://scottaaronson.blog/?p=10379}{\tt
+        scottaaronson.blog/?p=10379}}
+  \item[December 1] \textbf{Quantum Quasi-polynomial CVP for module lattices}
+  \item[December 2] \textbf{``NSA Advises Immediate Transition to Post-Quantum
+    Cryptography to Protect National Security Systems''}\footnote{\href{https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430}{\tt www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430}}
+  \end{description}
+\end{frame}
+
+%%
+
+\begin{frame}
+  \Huge\centering
+  P $\overset{?}{=}$ NP
+\end{frame}
+
+%%
+
+\begin{frame}{Cryptographic hardness}
+  \centering
+  \begin{tikzpicture}[xscale=0.06]
+    \draw[gray]
+    (50,0) edge[dashed] (70,0)
+    (70,0) edge (270,0)
+    (270,0) edge[dashed] (290,0);
+    \draw
+    (70,0) node {$\bullet$} node[above] {$2^{70}$} to +(0,-4) node[below,anchor=west] {Bitcoin peak hash rate (h/s)}
+    (88,0) node {$\bullet$} node[above] {$2^{88}$} to +(0,-2) node[below] {Age of the universe (ns)}
+    (128,0) node {$\bullet$} node[above] {$2^{128}$} to +(0,-0.2) node[below] {\bf AES-128 brute-force}
+    (170,0) node {$\bullet$} node[above] {$2^{170}$} to +(0,-2) node[below] {Atoms on Earth}
+    (192,0) node {$\bullet$} node[above] {$2^{192}$} to +(0,-0.2) node[below] {\bf AES-192 brute-force}
+    (256,0) node {$\bullet$} node[above] {$2^{256}$} to +(0,-0.2) node[below] {\bf AES-256 brute-force}
+    (270,0) node {$\bullet$} node[above] {$2^{270}$} to +(0,-2) node[below] {Atoms in the universe};
+  \end{tikzpicture}
+\end{frame}
+
+%%
+
+\begin{frame}
+  \huge\centering
+
+  AES-128 ~$\overset{?}{\approx}$~ ECDH P-256 ~$\overset{?}{\approx}$~ RSA-2048
+\end{frame}
+
+%%
+
+\begin{frame}{Post-quantum Cryptography timeline}
+  \centering
+  \begin{tikzpicture}[xscale=0.6]
+    \draw[gray]
+    (4,0) edge[dashed] (5,0)
+    (5,0) edge (10,0)
+    (10,0) edge[dashed] (16,0)
+    (16,0) edge (26,0)
+    (26,0) edge[dashed] (27,0);
+    \draw
+    (5,0) node {$\bullet$} node[above] {'94} to +(0,-.2) node[below] {Shor's algorithm}
+    (10,0) node {$\bullet$} node[above] {'99} to +(0,-.5) node[below] {NIST curves}
+    (16,0) node {$\bullet$} node[above] {'16} to +(0,-.2) node[below] {NIST call for pq-cryptography}
+    (22,0) node {$\bullet$} node[above] {'22} to +(0,-3) node[anchor=east] {First pq selection (\textcolor{purple}{$1\times$ encryption}, \textcolor{blue}{$3\times$ signature})}
+    (23,0) node {$\bullet$} node[above] {'23} to +(0,-1) node[below] {Call for additional signatures}
+    (24,0) node {$\bullet$} node[above] {'24} to +(0,-4) node[anchor=east] {First pq standards (\textcolor{purple}{ML-KEM}, \textcolor{blue}{ML-DSA}, \textcolor{blue}{SLH-DSA})}
+    (25,0) node {$\bullet$} node[above] {'25} to +(0,-5) node[anchor=east] {One more selection (\textcolor{purple}{$1\times$ encryption})}
+    (26,0) node {$\bullet$} node[above] {'26} to +(0,-6) node[anchor=east] {Additional signatures, Round 3 (\textcolor{blue}{8 candidates running})};
+  \end{tikzpicture}
+\end{frame}
+
+%%
+
+\begin{frame}
+  \centering
+  \begin{tikzpicture}
+    \draw[gray] (0,-4) edge (0,4) (-7,0) edge (7,0);
+    \draw (-3.5,3.5)
+    +(0,0) node {\Large\emph{Lattices}}
+    +(-2,-2) node {\alert{ML-KEM (Kyber)}}
+    +(-2,-3) node {\color{gray}Frodo}
+    +(-3,-1) node {\color{gray}NTRU}
+    +(+1,-1) node {\alert{ML-DSA (Dilithium)}}
+    +(+2,-3) node {\alert{FN-DSA (Falcon)}}
+    +(+2,-2) node {\color{gray}\sout{HAWK}};
+    \draw (+3.5,3.5)
+    +(0,0) node {\Large\emph{Error-correcting Codes}}
+    +(-2,-1) node {\color{gray}McEliece}
+    +(-2,-2) node {\alert{HQC}}
+    +(1,-3) node {SDitH};
+    \draw (-3.5,-.5)
+    +(0,0) node {\Large\bf\emph{Isogenies}}
+    +(-2,-1) node {\color{gray}\sout{SIKE}}
+    +(2,-1) node {SQIsign}
+    +(-1,-2) node {\color{gray}CSIDH}
+    +(-2,-3) node {\color{gray}MIKE};
+    \draw (+3.5,-.5)
+    +(0,0) node {\Large\emph{Multi-quadratic systems}}
+    +(1,-2) node {\color{gray}\sout{Rainbow}}
+    +(3,-1) node {UOV}
+    +(1,-3) node {MAYO}
+    +(3,-2) node {SNOVA}
+    +(3,-3) node {QR-UOV}
+    +(1,-1) node {MQOM};
+  \end{tikzpicture}
+\end{frame}
+
+%%
+
+\begin{frame}{Elliptic curves}
+  \begin{columns}
+    \begin{column}{0.4\textwidth}
+      \Large\centering
+      $y^2 = x^3 + ax + b$
+    \end{column}
+    \begin{column}{0.6\textwidth}
+      \begin{center}
+        \begin{tikzpicture}[domain=-2.4566:4,samples=100,yscale=1/2]
+          \draw plot (\x,{sqrt(\x*\x*\x-4*\x+5)});
+          \draw plot (\x,{-sqrt(\x*\x*\x-4*\x+5)});
+
+          \begin{uncoverenv}<1->
+            \draw (-3,1) -- (4,8/3+3);
+            \begin{scope}[every node/.style={draw,circle,inner sep=1pt,fill},cm={1,2/3,0,0,(0,3)}]
+              \node at (-2.287980,0) {};
+              \node at (-0.535051,0) {};
+              \node at (3.267475,0) {};
+            \end{scope}
+            \begin{scope}[every node/.style={yshift=0.3cm},cm={1,2/3,0,0,(0,3)}]
+              \node at (-2.287980,0) {$P$};
+              \node at (-0.535051,0) {$Q$};
+              \node at (3.267475,0) {$R$};
+            \end{scope}
+
+            \draw[dashed] (3.267475,3.267475*2/3+3) -- (3.267475,-3.267475*2/3-3) 
+            node[draw,circle,inner sep=1pt,fill] {}
+            node[xshift=-0.1cm,anchor=east] {$P\oplus Q$};
+          \end{uncoverenv}
+        \end{tikzpicture}
+      \end{center}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%%
+
+\begin{frame}{Isogenies}
+  \large\centering
+  \begin{tikzpicture}
+    \draw[white,font=\normalsize,
+    every node/.style={rounded corners=10,fill=blue!40!white}]
+    (0,0) node (E1) {$y^2 = x^3 + 1$}
+    (12,0) node (E2) {$y^2 = x^3 - x$}
+    (E1) edge[-latex,thick,draw=red] node[circle,fill=red!70!,above] {\Huge $φ$} (E2);
+
+    \draw[every node/.style={anchor=west}]
+    (-1,-2) node {Algebraic morphisms:~~~~
+      \normalsize $\displaystyle \left(\frac{5x^2 + 5x + 4}{x + 1},\quad y\frac{2x^2 + 4x - 4}{x^2 + 2x + 1}\right)$}
+    ++(0,-2) node {Group morphisms:~~~~ \normalsize $φ(P + Q) = φ(P) + φ(Q)$};
+
+    \uncover<2->{
+      \path[latex-{Bar[right,scale=3]},thick,
+      every node/.style={anchor=west,blue}]
+      (9,-3) node {Interpolation} edge +(-7,0)
+      ++(0,-2) node {Groups \underline{\bf of} morphisms} edge +(-7,0);
+    }
+  \end{tikzpicture}
+\end{frame}
+
+%% 
+
+\begin{frame}{The isogeny problem*}
+  \Large
+  \vspace{\stretch{10}}
+  \begin{center}
+    \begin{tikzpicture}
+      \path[every node/.style={circle,white,fill=blue!40!white}]
+      (0,0) node (E) {$E$}
+      (8,0) node (E1) {$E'$};
+      \uncover<2->{
+        \fill[-latex,red,thick] (E) edge node[above,white,fill=red!70!white,circle] {??} (E1);
+      }
+    \end{tikzpicture}
+  \end{center}
+  
+  \vspace{\stretch{15}}
+  
+  \normalsize *Decisional problem \underline{\bf is easy} over finite fields.
+\end{frame}
+
+%%
+
+\begin{frame}{Degree}
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \[\deg(φ) \in ℕ^+\]
+      \vspace{1em}
+      \begin{itemize}
+        \setlength{\itemsep}{2em}
+      \item A measure of ``size'';
+      \item<2-> \emph{Multiplicative.}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \fill[blue!50!white]
+        (0,0) circle (1mm) node(A){}
+        ++(2,0) circle (1mm) node(B){}
+        ++(4,0) circle (1mm) node(C){};
+        \draw[-latex,red]
+        (A) edge[bend left] node[above]{$φ$} (B)
+        (B) edge[bend left] node[above]{$ψ$} (C);
+
+        \uncover<2->{
+          \node at (3,-2) {\emph{$\deg(ψ∘φ) = \deg(ψ)\deg(φ)$}};
+        }
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%%
+
+\begin{frame}{The larger the degree, the more isogenies}
+  \centering\large
+  \begin{tikzpicture}
+    \draw (0:0) node[circle](A){$E$};
+    \foreach  \i in {0,...,7} {
+      \draw[blue,-latex] (A) edge (90/7*\i-45:2);
+    }
+    \foreach  \i in {0,...,15} {
+      \draw[red,-latex] (A) edge (90/15*\i-45:-4);
+    }
+  \end{tikzpicture}
+\end{frame}
+
+%% 
+
+\begin{frame}{How difficult is the isogeny problem (over finite fields)?}
+  \vfill
+  \begin{center}
+    \Large
+    \begin{tabular}{l c c}
+      & \emph{Classical} & \emph{Quantum}\\[1em]
+      \emph{Ordinary / Oriented} & $|\Delta|^{1/4}$ & $\exp\left(\sqrt{\log|\Delta|}\right)$ \\[1em]
+      \emph{Supersingular} & $p^{1/3}$ & $p^{1/4}$ or $p^{2/9}$
+    \end{tabular}
+  \end{center}
+
+  \vfill
+  \large
+  \emph{Oriented:} $\End(E) \hookleftarrow \Z[\sqrt{\Delta}] \hookrightarrow \End(E')$
+\end{frame}
+
+%%
+
+\begin{frame}{Diffie--Hellman key exchange (1976)}
+  \large
+  
+  \begin{center}
+    \emph{Setup:} A cyclic group $G=\langle g\rangle$.
+  \end{center}
+
+  \bigskip
+  
+  \begin{center}
+    \begin{tikzpicture}
+      \node at (0,0) {\bf Alice};
+      \node at (7,0) {\bf Bob};
+      \node at (0,-1) {pick random \alert{$a$}};
+      \node at (0,-1.5) {compute $A=g^a$};
+      \node at (7,-1) {pick random \alert{$b$}};
+      \node at (7,-1.5) {compute $B=g^b$};
+      \draw[->]
+      (1,-2) to node[auto] {$A$} (6,-2);
+      \draw[->] (6,-2.5) to node[auto] {$B$} (1,-2.5);
+      \node at (3.5,-3.5) {\emph{Shared secret} is \alert{$B^a=g^{ab}=A^b$}};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+%% 
+
+\begin{frame}{What's needed for key exchange?}
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \def\crater{12}
+        \def\jumpa{5}
+        \def\diam{2.5cm}
+
+        \foreach \i in {1,...,\crater} {
+          \draw[red,-latex] (360/\crater*\i : \diam) to[bend right] (360/\crater*\i+360/\crater : \diam);
+          \draw[blue,-latex] (360/\crater*\i : \diam) to[bend right=10] (360/\crater*\i+\jumpa*360/\crater : \diam);
+        }
+
+        \foreach \i in {1,...,\crater} {
+          \pgfmathparse{int(mod(pow(2,\i-1),\crater+1))}
+          \let\e\pgfmathresult
+          \draw[fill] (360/\crater*\i: \diam) circle (2pt) +(360/\crater*\i: 0.5) node{$g^{\e}$};
+        }
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+
+      \begin{itemize}
+      \item[\sout{prod:}] \sout{$g^ag^b = g^{a+b}$,}
+      \item[exp:] $(g^a)^b = g^{ab} = (g^b)^a$.
+      \end{itemize}
+
+      \bigskip
+      The hard problem:
+      \begin{itemize}
+      \item[dlog:] $g^a \mapsto a$.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%%
+
+\begin{frame}{Couveignes '97-'06 / Rostovtsev--Stolbunov '06 / CSIDH '19}
+  \begin{columns}
+    \begin{column}{0.55\textwidth}
+      \begin{tikzpicture}
+        \begin{scope}
+          \def\crater{12}
+          \def\jumpa{-8}
+          \def\jumpb{9}
+          \def\diam{3cm}
+
+          \foreach \i in {1,...,\crater} {
+            \draw[blue,-latex] (360/\crater*\i : \diam) to[bend right] (360/\crater*\i+360/\crater : \diam);
+            \draw[red,-latex] (360/\crater*\i : \diam) to[bend right] (360/\crater*\i+\jumpa*360/\crater : \diam);
+            \draw[green,-latex] (360/\crater*\i : \diam) to[bend right=50] (360/\crater*\i+\jumpb*360/\crater : \diam);
+          }
+          \foreach \i in {1,...,\crater} {
+            \draw[fill] (360/\crater*\i: \diam) circle (2pt) +(360/\crater*\i: 0.4) node{$E_{\i}$};
+          }
+        \end{scope}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \large
+      \begin{description}
+        \setlength{\itemsep}{1em}
+      \item<3->[Commutative]
+        $E^{(\textcolor{red}{\bullet}\textcolor{blue}{\bullet})} = E^{(\textcolor{blue}{\bullet}\textcolor{red}{\bullet})}$
+      \item<2->[Group]
+        $((E^{\textcolor{blue}{\bullet}})^{\textcolor{red}{\bullet}})^{\textcolor{blue}{\bullet}} = E^{(\textcolor{blue}{\bullet}\textcolor{red}{\bullet}\textcolor{blue}{\bullet})} = E_1^{\textcolor{green}{\bullet}}$
+      \item[Action]
+        $E_2 = E_1^{\textcolor{blue}{\bullet}}$\\
+        $E_5 = E_1^{\textcolor{red}{\bullet}}$\\
+        $E_{10} = E_1^{\textcolor{green}{\bullet}}$
+      \end{description}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% 
+
+\begin{frame}{``Classes'' of isogenies}
+  \large\centering
+  \begin{tikzpicture}
+    \fill[circle] (0,0) node(A){$E$} (4,0) node(B){$E'$};
+    \foreach  \i in {-4,...,4} {
+      \draw[-latex] (A) edge[bend left=\i*20] (B);
+    }
+    \node at (10,0) {$\Hom(E,E')$};
+  \end{tikzpicture}
+\end{frame}
+
+
+\begin{frame}{Lattices of isogenies}
+  \centering
+  \begin{tikzpicture}
+    \node (E1) at (0,0) {$E'$};
+    \node (E) at (6,0) {$E$};
+    \uncover<2->{
+      \draw[dashed,->] (E) edge node[above]
+      {$\uncover<3->{\alert{a}}φ+\uncover<3->{\alert{b}}ψ$} (E1);
+    }
+    
+    \draw[->] (E) edge[bend right] node[above] {$φ$} (E1)
+    edge[bend left] node[above] {$ψ$} (E1);
+    \node at (9,1) {$φ,ψ ∈ \Hom(E,E')$};
+
+    \uncover<2->{
+      \node at (10,-1) {$(\uncover<3->{\alert{a}}φ + \uncover<3->{\alert{b}}ψ)(P)
+        :=
+        \uncover<3->{[\alert{a}]}φ(P) + \uncover<3->{[\alert{b}]}ψ(P)$};
+    }
+  \end{tikzpicture}
+
+  \bigskip
+  
+  \uncover<4->{
+    \begin{itemize}
+      \setlength{\itemsep}{1.5em}
+    \item $\deg(aφ) = a^2\deg(φ)$,
+    \item $\big\lvert \deg(φ+ψ) - \deg(φ) - \deg(ψ) \big\rvert ≤ 2\sqrt{\deg(φ)\deg(ψ)}$,
+    \item $\deg$ is a \emph{positive definite quadratic form.}
+    \end{itemize}
+  }
+\end{frame}
+
+%%
+
+\begin{frame}{Endomorphisms}
+  \large
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \fill (0,-1) node[circle](A){$E$};
+        \foreach  \i in {1,...,8} {
+          \draw[-latex] (A) edge[loop,out=90+10*\i,in=90-10*\i,looseness=20-\i] (A);
+        }
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \[\emph{(φ+ψ)}(P) := φ(P) + ψ(P)\]
+      \bigskip
+      \[\emph{(φ∘ψ)}(P) := φ(ψ(P))\]
+      \bigskip
+      \[\emph{φ∘(ψ+χ) = φ∘ψ + φ∘χ}\]
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%%
+
+\begin{frame}{Endomorphism algebras}
+  \large\centering
+  \begin{tikzpicture}
+    \node at (-1,0) {$ℚ(\sqrt{-p})$};
+    \uncover<2->{
+      \node at (1.7,-0.2) {$ℚ(\sqrt{-q})$};
+    }
+    \uncover<2->{
+      \draw (0,-2) ellipse (7cm and 2.5cm);
+      \node at (1,-3) {$ℚ(\sqrt{-r})$};
+      \node at (-5,-3) {\normalsize $ℚ(\sqrt{-s})$};
+      \node at (-1.5,-2.5) {\small $ℚ(\sqrt{-t})$};
+      \node at (5,-2) {\small $ℚ(\sqrt{-t})$};
+      \node at (0,-1) {\footnotesize $ℚ(\sqrt{-u})$};
+      \node at (3,-1.5) {\tiny $ℚ(\sqrt{-v})$};
+      \node at (-3,-1) {\normalsize $ℚ(\sqrt{-w})$};
+      \node at (4,-3.5) {\small $ℚ(\sqrt{-z})$};
+    }
+
+    \uncover<1>{\node at (0,-5) {\emph{Ordinary case:} Quadratic imaginary field};}
+    \uncover<2->{\node at (0,-6) {\emph{$i^2 = -p\qquad j^2 = -q\qquad ij = -ji$}};}
+    \uncover<2->{\node at (0,-5) {\emph{Supersingular case:} Quaternion algebra};}
+  \end{tikzpicture}
+\end{frame}
+
+%%
+
+\begin{frame}{Endomorphism rings $\simeq$ Orders}
+  \Large
+  \begin{columns}
+    \begin{column}{0.6\textwidth}
+      \[
+        \frac{1}{2}
+        \begin{pmatrix}
+          2 & 0 & 0 & 1\\
+          0 & 2 & 1 & 0\\
+          0 & 0 & 1 & 0\\
+          0 & 0 & 0 & 1 
+        \end{pmatrix}
+        ~~
+        \textcolor{black!50!white}{
+          \begin{pmatrix}
+            1\\i\\j\\ij
+          \end{pmatrix}
+        }
+      \]
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \centering
+      Order type:
+      \[\O \simeq \alpha\O\alpha^{-1}\]
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%%
+
+\begin{frame}
+  \centering
+  \begin{tikzpicture}
+    \useasboundingbox (-2,3) rectangle (12,-4);
+    \path[circle]
+    (0,-1) node(A){$E_0$}
+    (4,-1) node(B){\only<2->{$E$}};
+
+    \foreach  \i in {1,...,8} {
+      \draw[-latex] (A) edge[loop,out=90+10*\i,in=90-10*\i,looseness=20-\i] (A);
+      \uncover<2->{\draw[-latex,red] (B) edge[bend left=10*\i] (A);}
+      \pgfmathtruncatemacro\s{\i+2}
+      \uncover<\s->{\draw[-latex] (B) edge[loop,out=90+5*\i,in=90-5*\i,looseness=20-\i] (B);}
+    }
+
+    \begin{scope}[shift={(9,0)},scale=0.5]
+      \node at (0,-7) {$ℤ[\sqrt{-q}]$};
+      \clip (-5.5,-5.5) rectangle (5.5,5.5);
+      \draw[black!20!white] (-5,0) -- (5,0) (0,-5) -- (0,5);
+      \foreach \i in {-5,-2.5,...,5} {
+        \foreach \j in {-5,...,5} {
+          \fill[gray] (\j,\i) circle (2pt);
+        }
+      }
+      \uncover<1>{
+        \path[latex-] (0,2.5) node[above] {\small $\sqrt{-q}$} edge (0,0)
+        (1,0) node[right] {\small $1$} edge (0,0);
+      }
+      \uncover<2->{
+        \path[-latex,red,thick] (0,0) edge (2,5) edge (3,0);
+        \foreach \i in {-1,...,1} {
+          \foreach \j in {-2,...,2} {
+            \fill[red] (\i*2+\j*3,\i*5) circle (4pt);
+          }
+        }
+      }
+    \end{scope}
+    
+    \uncover<12->{
+      \begin{scope}[decoration={random steps,segment length=1mm,amplitude=0.1mm},thick]
+        \draw[decorate] (4.4,-0.9) -- ++(0.5,-0.2) -- ++(-0.55,-0.2);
+        \draw[decorate] (1.8,-2.5) -- ++(0,-1.2) edge +(0.1,0) edge +(0.1,0.05);
+        \draw[decorate] (2,-2.5) -- ++(0,-1.2) edge +(0.1,0) edge +(0.1,0.05);
+      \end{scope}
+    }
+  \end{tikzpicture}
+
+  \uncover<11->{
+    \begin{center}
+      \emph{Deuring:} rank-1 $\End(E_0)$-modules $\leftrightarrow$ homsets $\leftrightarrow$ curves isogenous to $E_0$.
+    \end{center}
+  }
+\end{frame}
+
+%%
+
+\begin{frame}
+  \large\centering
+  \begin{tikzpicture}
+    \node at (2,2) {homset};
+    \fill[circle] (0,0) node(A){$E$} (4,0) node(B){$E'$};
+    \foreach  \i in {-4,...,4} {
+      \draw[-latex] (A) edge[bend left=\i*20] (B);
+    }
+
+    \node at (10,2) {$\End(E_0)$-ideal (class)};
+    \node at (10,0) {$\begin{pmatrix}
+        13 & 3 & 4 & 1\\
+        0 & 13 & 14 & 0\\
+        0 & 0 & 31 & 9\\
+        0 & 0 & 0 & 173 
+      \end{pmatrix}$
+    };
+    \uncover<2->{
+      \node at (2,-3) {degree};
+      \node at (10,-3) {norm};
+    }
+  \end{tikzpicture}
+\end{frame}
+
+%%
+
+
+%% 
+
+\begin{frame}{Two computational worlds}
+  \centering
+  \setlength{\tabcolsep}{2em}
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{p{0.3\textwidth} c c}
+    & \textcolor{purple}{Quadratic imaginary} & \textcolor{red}{Quaternionic}\\
+    \hline
+    $\rank\Hom(E,E')$ & 2 & 4\\
+    Endomorphism algebra & number field & quaternion algebra\\
+    Maximal orders & one & many \\
+    Ideal class\dots & \dots group & \dots set\\
+    Find isogeny $E → E'$ & \alert{hard} & \alert{hard}\\
+    Convert isogenies $\leftrightarrow$ ideals & easy\footnotemark[1] & easy\footnote[1]{When $\End(E)$ is known}\\
+    Compute $\End(E)$ & easy & \alert{hard}\\
+  \end{tabular}
+\end{frame}
+
+%%
+
+\begin{frame}{What crypto from isogenies?}
+  \small
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{p{0.15\textwidth} p{0.25\textwidth} p{0.25\textwidth} p{0.25\textwidth}}
+    & \emph{Key exchange / Encryption} & \emph{Identification / Signature} & \emph{Other}\\
+    \hline
+    \emph{Quadratic}\par \emph{(Group actions)}
+    & Couveignes--Rostovtsev--Stolbunov\par CSIDH\par SCALLOP
+                                & SeaSign\par CSI-FiSh\par PEGASIS
+                                                             & Threshold\par PAKE\par \dots\\
+    \emph{Quaternionic}
+    & ---
+                                & \strut\emph{SQIsign}\par SQInstructor\par SIDH-like signatures
+                                                             & Ring signatures\par Adaptor signatures\par Chameleon hash\par \dots\\
+    \strut\emph{Module action}
+    & MIKE  & ?? & ??\\
+    \emph{\textit{Ad hoc}}
+    & \strut\alert{SIDH~$\dagger$}\par SIDH fixes\par FESTA
+                                & SIDH-like signatures
+                                                             & Time-release crypto\par\dots
+  \end{tabular}
+\end{frame}
+
+%%
+
+\begin{frame}{Identification Schemes from Group(oid) Actions}
+  \large
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node (E0) at (0,0) {$E_0$};
+        \node (Epk) at (6,0) {$E_{\mathrm{pk}}$};
+        \uncover<2->{
+          \node (Ecom) at (3,-5) {$E_{\mathrm{com}}$};
+        }
+
+        \draw[dashed,-latex]
+        (E0) edge node[above]{{\small secret key:}~~~~\emph{$σ$}} (Epk);
+        
+        \uncover<2-3>{
+          \draw[dashed,-latex]
+          (E0) edge node[below,sloped]{\emph{$π$}~~~~\small random} (Ecom);
+        }
+
+        \uncover<3>{
+          \draw[-latex] (E0) edge (Ecom);
+        }
+
+        \uncover<4->{
+          \draw[-latex] (Epk) edge node[below,sloped]{\emph{$σ^{-1}π$}} (Ecom);
+        }
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \begin{description}
+        \setlength{\itemsep}{1em}
+      \item[Graph isomorphism:] Goldreich, Micali, Widgerson 1992;
+      \item[Class group action:] Couveignes 1997 / Stolbunov 2008;
+      \item[Quaternionic multiplication:] Galbraith, Petit, Silva 2016;
+      \item[Code equivalence:] Biasse, Micheli, Persichetti, Santini
+        2020;
+      \end{description}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%%
+
+\begin{frame}{Higher dimensional abelian varieties}
+  \centering
+  \begin{tikzpicture}[domain=-2.4566:4,samples=100]
+    \begin{scope}[xscale=0.3,yscale=0.5]
+      \draw plot (\x,{sqrt(\x*\x*\x-4*\x+5)});
+      \draw plot (\x,{-sqrt(\x*\x*\x-4*\x+5)});
+      \node (P1) at (3,4.47213595499958) {};
+    \end{scope}
+    \begin{scope}[xscale=0.7,yscale=0.15,shift={(7,-20)}]
+      \draw plot ({sqrt(\x*\x*\x-4*\x+5)},\x);
+      \draw plot ({-sqrt(\x*\x*\x-4*\x+5)},\x);
+      \node (P2) at (-4.47213595499958,3) {};
+    \end{scope}
+    \node at (5,0) {\huge $E×E$};
+    
+    \fill (P1) circle (2pt);
+    \fill (P2) circle (2pt);
+
+    \draw[dashed] (P2) -- (P2 |-, |- P1) -- (P1);
+    \fill (P2 |-, |- P1) circle (2pt) node[above right] {$(P,Q)$};
+  \end{tikzpicture}
+\end{frame}
+
+%%
+
+\begin{frame}{HD-mania}
+  \centering\large
+  \begin{tikzpicture}
+    \path
+    (0,0) node {\includegraphics[width=0.7\textwidth]{wouter-ec}}
+    ++(7.5,1) node {\includegraphics[width=0.3\textwidth]{wouter-ec-qr}}
+    ++(0,-2.5) node {\emph{\url{youtu.be/CpqjkfuXeoQ}}};
+  \end{tikzpicture}
+\end{frame}
+
+%%
+
+\begin{frame}{What crypto from isogenies?}
+  \small
+  \renewcommand{\arraystretch}{1.5}
+  \begin{tabular}{p{0.15\textwidth} p{0.25\textwidth} p{0.25\textwidth} p{0.25\textwidth}}
+    & \emph{Key exchange / Encryption} & \emph{Identification / Signature} & \emph{Other}\\
+    \hline
+    \emph{Quadratic}\par \emph{(Group actions)}
+    & Couveignes--Rostovtsev--Stolbunov\par CSIDH\par SCALLOP
+                                & SeaSign\par CSI-FiSh\par PEGASIS
+                                                             & Threshold\par PAKE\par \dots\\
+    \emph{Quaternionic}
+    & ---
+                                & SQIsign\par SQInstructor\par SIDH-like signatures
+                                                             & Ring signatures\par Adaptor signatures\par Chameleon hash\par \dots\\
+    \strut\emph{Module action}
+    & \strut\emph{MIKE}  & \mbox{??} & \mbox{??}\\
+    \emph{\textit{Ad hoc}}
+    & \strut\alert{SIDH~$\dagger$}\par SIDH fixes\par FESTA
+                                & SIDH-like signatures
+                                                             & Time-release crypto\par\dots
+  \end{tabular}
+\end{frame}
+
+%%
+
+\begin{frame}{MIKE {\small(Basso, Dartois, Duparc, Eriksen, Kunzweiler, Meyer, Pope, Reĳnders, Robert, Rueger, Schaeffler) ~~~ (\url{https://ia.cr/2026/2377})} }
+  \Large\centering
+  \begin{tikzpicture}
+    \path
+    (0,0) node {\Huge $\circlearrowright$}
+    (0,2) node {rank $n$ ~~~{\Huge Hermitian Lattices} ~~~$/\Z\left[\frac{1+\sqrt{-p}}{2}\right]$}
+    (0,-2) node {dimension $g$ ~~~{\Huge Abelian varieties} ~~~$/\F_p$};
+  \end{tikzpicture}
+\end{frame}
+
+%%
+
+\begin{frame}
+  \centering
+  \begin{tikzpicture}
+    \path
+    (0,0) node {\includegraphics[width=8cm]{isogeny-club}}
+    (0,4) node {\includegraphics[width=8cm]{isogeny-club-logo}}
+    (8,2) node {\includegraphics[width=4cm]{isogeny-club-qr}}
+    ++(0,-3) node {\url{https://isogeny.club}};
+  \end{tikzpicture}
+\end{frame}
+
+%%
+
+\begin{frame}
+  \Huge\centering
+  \begin{tikzpicture}
+    \useasboundingbox (-5,-2) -- (5,2);
+    \path
+    (0,0) node {$\circlearrowright$}
+    (-3,0) node {Algebra}
+    (3,0) node {Geometry};
+  \end{tikzpicture}
+\end{frame}
+
+%%
+
+\begin{frame}[plain]
+  \large
+  \begin{tikzpicture}[remember picture,overlay,shift={(current page.center)}]
+    \node at (0,0) {\includegraphics[width=1.1\textwidth]{domino}};
+    \begin{scope}[white]
+      \node at (-1,-4.2) {Diffie--Hellman};
+      \node at (-2,-3.7) {Class Group Actions};
+    \end{scope}
+    \node at (-0.3,-1.8) {SIDH};
+    \node at (-1.1,-0.5) {SQIsign};
+    \node at (-2,1.3) {SQIsignHD};
+    \node at (-3.5,3) {MIKE};
+  \end{tikzpicture}
+\end{frame}
+
+%%
+
+\begin{frame}[plain,]
+  \centering
+  \begin{tikzpicture}
+    \path
+    (0,3.5) node {\includegraphics[width=7cm]{sqisign-logo}}
+    (0,0.5) node{\Huge\bf Thank you}
+    (0,-0.6) node{\large\url{https://defeo.lu/}}
+    (0,-1.3) node{\large\includegraphics[height=0.9em]{mastodon.png}~\href{https://twitter.com/luca_defeo}{@luca\_defeo@ioc.exchange}}
+    (0,-1.9) node{\large\includegraphics[height=0.9em]{bluesky.png}~\href{https://bsky.app/profile/bsky.defeo.lu}{@bsky.defeo.lu}};
+  \end{tikzpicture}
+\end{frame}
+
+\end{document}
+
+
+% LocalWords:  Isogeny abelian isogenies hyperelliptic supersingular Frobenius
+% LocalWords:  isogenous
