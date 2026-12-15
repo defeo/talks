@@ -52,6 +52,112 @@
 
 %%
 
+\begin{frame}{Post-quantum Cryptography timeline}
+  \centering
+  \begin{tikzpicture}[xscale=0.6]
+    \draw[gray]
+    (4,0) edge[dashed] (5,0)
+    (5,0) edge (10,0)
+    (10,0) edge[dashed] (16,0)
+    (16,0) edge (26,0)
+    (26,0) edge[dashed] (27,0);
+    \draw
+    (5,0) node {$\bullet$} node[above] {'94} to +(0,-.2) node[below] {Shor's algorithm}
+    (10,0) node {$\bullet$} node[above] {'99} to +(0,-.5) node[below] {NIST curves}
+    (16,0) node {$\bullet$} node[above] {'16} to +(0,-.2) node[below] {NIST call for pq-cryptography}
+    (22,0) node {$\bullet$} node[above] {'22} to +(0,-3) node[anchor=east] {First pq selection (\textcolor{purple}{$1\times$ encryption}, \textcolor{blue}{$3\times$ signature})}
+    (23,0) node {$\bullet$} node[above] {'23} to +(0,-1) node[below] {Call for additional signatures}
+    (24,0) node {$\bullet$} node[above] {'24} to +(0,-4) node[anchor=east] {First pq standards (\textcolor{purple}{ML-KEM}, \textcolor{blue}{ML-DSA}, \textcolor{blue}{SLH-DSA})}
+    (25,0) node {$\bullet$} node[above] {'25} to +(0,-5) node[anchor=east] {One more selection (\textcolor{purple}{$1\times$ encryption})}
+    (26,0) node {$\bullet$} node[above] {'26} to +(0,-6) node[anchor=east] {Additional signatures, Round 3 (\textcolor{blue}{8 candidates running})};
+  \end{tikzpicture}
+\end{frame}
+
+%%
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \node at (current page.center) {
+      \includegraphics[width=\paperwidth]{nsa-vaguepost}
+    };
+  \end{tikzpicture}
+\end{frame}
+
+%% 
+
+\begin{frame}[fragile,allowframebreaks]
+\begin{verbatim}
+---- BEGIN SSH2 PUBLIC KEY ----
+Comment: "512-bit MLDSA44-ED25519"
+AAAAE3NzaC1tbGRzYTQ0LWVkMjU1MTkAAAVALcLMjW/BXtgsilo/cmVebVyn//8sMRYucT
+8E5mwSTjrZKhi0uZYK3eakX46H6plIQNX3lz1hTPUyamHSnf25mqymhXfMJqKyf+ijjSP6
+LKos4NkFmzAQ7w3vCxmdOZeC+xZmH3boBFEf/D8by2O/lD+FP4B0zvgI22ZWurSbxkWfEZ
+oiov5c1CfLQTaGLrdJBuFDEMHnjyRLkuxLs/sA2HYK7/5+wPivumiyMnUnHxLTTLJ9jCWf
+Xm0AOi8vJyAjNRe8P4kKP9fFfTgDEqsd9iPCIm8w7eMUHYA8r/GvdpQe1cJXtf1P8pR4s0
+QYv55hChOrcV9XlIT6LYCqmnLeq++cSwzR6aRznaD56WO1/3LZIDJYRIEPY7lo7JIDVYcQ
+AprgIIeqpZhf1vrCIjBob06pCC5WmrQHbl61O5OVMfT7zrOjU3EULpcfmI8zq8QingcszF
+tVNIfIEcxyxAR1wLEZ063jwL7NfdZzvulGsHmHVtero1MMoSYe8HfSSSZgtT9FILuTF17B
+lgaBefNX4RMJUR63uOTQLkHw3+KsK0I4b9qbhZQA1+SIaXVNsvImqgH24aaIQA33vVtQM9
+CXapKrzYzTKBEtp//Nu72uIMKz50FA97cg2rfYncRgXKxXRW7W4cFw3Y0DTrS0u3QD5mOx
+DdXxywDU5UiZsyokSDZ2nhvfV82Ap6F1IrvFYeyyLzcUpbKjuPlMOnKLvoEyfMuOr52Y0l
+gS023RKOg1Rb/zshi1gLnFEZN6ntn20eYLuqom8+duNE++zhNMzvcSkG+6gDQnn1wbhZCn
+19sz0mt3ouskjk5zS7AA4ow5goaDPPuGA+Glr5sg978DBfUawLmGR1OuSaeE0qtI45U/OL
+LP9GFs5H9/HEOMnjXAVqa7he9AxOsrP5JXlU3Mq2Pfi+6vNPn+zMhHd1RZFw/S9bBRY0Lt
+rxjmQAt5oFUAFXVkOiuqYbwgJFU+QbqNBq5YCd1BvMqmzuFRm1u0azsANHunpu3VbTpbaS
+hfYqQxQw1AWYKxYCfuoqdE2GHmgEIQUWbj6w+eTZdyoxrdKFJJRIUMgbaKTGqy5qFAYh8t
+HBnOdf85fBScndrY1WMRWhoP9rQ2vKGM4e8UJSccbTfWveHwhWNTIjHIT2uQwpeuz0IvNv
+MhSYYHlbRC9dmWwpEn/QlU/ggpVDikd9d66C4MZ6R6jhJVoYW0FuQmJFXoo9Lkp20zYFGH
+GhE8qlpUtVZ/ZG+UyvMYBGEfoxlOD6qoZHS0OzV5eZhliQRoRRvp7+t0K2HbAy68IDL+pF
+fYL212z/B9GiOvzr7e4Oti2MfdlExX2fNSgIhUCzpnuklBOQalsnMFp9e9VlACYor4Lf9q
+hIZSmiW/O56uNqMxRvwDlekvskWt/axqA7gaa+MdjIffk10nspyBsKwtvEobaQGsO+9ayv
+N1doX85EXKcQ82hlGdjUFF9ifBZVyNT1JNdd3/+rjTrvL7H7Ws8z43PlPoC3GpCEaGYg/0
+Zai7YGkCp83hogBZ66xHEk4HA9Nh6Cz14lKDsDE4VjGQ/dB2pcwNlCIUFIGFPZH1dmK0Hn
+6oJKRyrfsq5JdeyGG18RGQRSuF85lDGJVK0VQNzygXorHVAsKJhG7qhFKtEie5yG8fZrfI
+YVsVYeEo4I1ViMqIjYGODdn6OmtysPujc+ZbCz92fQWnUcL5h8CVbSoA2msZOJXSvCN/Xo
+ueiDo19uF2+5uZyVX2Tw1uyeu8wGYWXEfyppR/4Oy5LfsKesDd66IrLm82rAiG+MrO6oCE
+gpmwNT0P
+---- END SSH2 PUBLIC KEY ----
+\end{verbatim}
+\end{frame}
+
+%%
+
+\begin{frame}
+  \centering
+  \begin{tikzpicture}
+    \draw[gray] (0,-4) edge (0,4) (-7,0) edge (7,0);
+    \draw (-3.5,3.5)
+    +(0,0) node {\Large\emph{Lattices}}
+    +(-2,-2) node {\alert{ML-KEM (Kyber)}}
+    +(-2,-3) node {\color{gray}Frodo}
+    +(-3,-1) node {\color{gray}NTRU}
+    +(+1,-1) node {\alert{ML-DSA (Dilithium)}}
+    +(+2,-3) node {\alert{FN-DSA (Falcon)}}
+    +(+2,-2) node {\color{gray}\sout{HAWK}};
+    \draw (+3.5,3.5)
+    +(0,0) node {\Large\emph{Error-correcting Codes}}
+    +(-2,-1) node {\color{gray}McEliece}
+    +(-2,-2) node {\alert{HQC}}
+    +(1,-3) node {SDitH};
+    \draw (-3.5,-.5)
+    +(0,0) node {\Large\bf\emph{Isogenies}}
+    +(-2,-1) node {\color{gray}\sout{SIKE}}
+    +(2,-1) node {SQIsign}
+    +(-1,-2) node {\color{gray}CSIDH}
+    +(-2,-3) node {\color{gray}MIKE};
+    \draw (+3.5,-.5)
+    +(0,0) node {\Large\emph{Multi-quadratic systems}}
+    +(1,-2) node {\color{gray}\sout{Rainbow}}
+    +(3,-1) node {UOV}
+    +(1,-3) node {MAYO}
+    +(3,-2) node {SNOVA}
+    +(3,-3) node {QR-UOV}
+    +(1,-1) node {MQOM};
+  \end{tikzpicture}
+\end{frame}
+
+%% 
+
 \begin{frame}
   \Large
   \begin{tikzpicture}[remember picture,overlay,shift={(current page.center)},xscale=0.5]
@@ -89,6 +195,16 @@
                                 & SIDH-like signatures
                                                              & Time-release crypto\par\dots
   \end{tabular}
+\end{frame}
+
+%%
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \node at (current page.center) {
+      \includegraphics[width=\paperwidth]{ec26rump}
+    };
+  \end{tikzpicture}  
 \end{frame}
 
 %%
@@ -673,7 +789,6 @@
 
 %% 
 
-
 \begin{frame}{MIKE {\small(Basso, Dartois, Duparc, Eriksen, Kunzweiler, Meyer, Pope, Reĳnders, Robert, Rueger, Schaeffler) ~~~ (\url{https://ia.cr/2026/2377})} }
   \Large\centering
   \begin{tikzpicture}
@@ -686,6 +801,27 @@
 
 %%
 
+
+\begin{frame}{Too small to ignore}
+  \centering
+  \textbf{MIKE (September 2026)}
+  \begin{table}[h]
+    \centering
+    \begin{tabular}{c r r r}
+      \toprule
+      & Size (bytes) & \multicolumn{2}{c}{Timings (ms)}\\
+      \cmidrule(lr){2-2}\cmidrule(lr){3-4}
+      Security & Public Key & Keygen & Shared Key \\
+      \midrule
+        NIST-1 &  80 & 0.7 &  4.9 \\
+        NIST-3 & 122 & 2.1 & 15.0 \\
+        NIST-5 & 160 & 4.1 & 28.6 \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+\end{frame}
+
+%% 
 
 \begin{frame}
   \Huge\centering
